@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useTheme } from 'vuetify'
 import { useShellState } from '../composables/useShellState'
 import { useNatcaTheme } from '../composables/useNatcaTheme'
+import { usePhoneBreakpoint } from '../composables/usePhoneBreakpoint'
 import type { NatcaShellProps } from '../types'
 import { natcaApps } from '../data/natcaApps'
 import NatcaTopBar from './NatcaTopBar.vue'
@@ -51,7 +53,22 @@ defineSlots<{
   'toolbar-actions'?: () => any
 }>()
 
-const { state, closeSearch, closeAppSwitcher } = useShellState()
+const { state, closeSearch, closeAppSwitcher, closeMobileDrawer } = useShellState()
+
+// NAT-2882: at ≤768px the sidebar is a drawer bound to state.mobileDrawerOpen.
+// It closes on navigation, Escape, backdrop click, and when the viewport
+// grows back past the breakpoint (so a desktop user never inherits a stale
+// open-drawer flag). Desktop collapse is suppressed while in phone mode.
+const isPhone = usePhoneBreakpoint()
+const route = useRoute()
+const drawerOpen = computed(() => isPhone.value && state.mobileDrawerOpen)
+watch(() => route.fullPath, () => closeMobileDrawer())
+watch(isPhone, (phone) => { if (!phone) closeMobileDrawer() })
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && drawerOpen.value) closeMobileDrawer()
+}
+onMounted(() => window.addEventListener('keydown', onKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 const vuetifyTheme = useTheme()
 const { resolved: resolvedTheme } = useNatcaTheme()
@@ -80,7 +97,8 @@ const vuetifyThemeClass = computed(() => vuetifyTheme.name.value ? `v-theme--${v
 const shellClasses = computed(() => ({
   'natca-shell': true,
   [vuetifyThemeClass.value]: true,
-  'natca-shell-collapsed': state.sidebarCollapsed,
+  'natca-shell-collapsed': state.sidebarCollapsed && !isPhone.value,
+  'natca-shell-drawer-open': hasSidebar.value && drawerOpen.value,
   'natca-shell-no-sidebar': !hasSidebar.value,
   'natca-shell-no-breadcrumb': !hasBreadcrumbs.value,
 }))
@@ -157,8 +175,16 @@ function handleShellClick(e: MouseEvent) {
         </template>
       </NatcaBreadcrumbRow>
 
+      <!-- NAT-2882: phone-only scrim behind the sidebar drawer. -->
+      <div
+        v-if="hasSidebar && drawerOpen"
+        class="natca-shell-drawer-backdrop"
+        aria-hidden="true"
+        @click="closeMobileDrawer"
+      />
+
       <div class="natca-shell-body">
-        <NatcaSidebar v-if="hasSidebar" :sections="sidebarSections!">
+        <NatcaSidebar v-if="hasSidebar" :sections="sidebarSections!" :drawer="drawerOpen">
           <template #footer>
             <slot name="sidebar-footer" />
           </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useShellState } from '../composables/useShellState'
+import { usePhoneBreakpoint } from '../composables/usePhoneBreakpoint'
 import type { NatcaBreadcrumb } from '../types'
-import { NATCA_PHONE_BREAKPOINT } from '../lib/breakpoints'
 
 const props = defineProps<{
   breadcrumbs: NatcaBreadcrumb[]
@@ -16,15 +16,19 @@ defineSlots<{
 }>()
 
 const { state, toggleSidebar, toggleMobileDrawer } = useShellState()
+const isPhone = usePhoneBreakpoint()
 
+// NAT-2882: on phones the button opens/closes the sidebar DRAWER; on desktop
+// it collapses/expands the docked sidebar. Same matchMedia source as
+// NatcaShell, so the icon and the action can never disagree with the layout.
 function handleHamburgerClick() {
-  // On mobile, toggle the drawer; on desktop, toggle sidebar collapse
-  if (window.innerWidth <= NATCA_PHONE_BREAKPOINT) {
-    toggleMobileDrawer()
-  } else {
-    toggleSidebar()
-  }
+  if (isPhone.value) toggleMobileDrawer()
+  else toggleSidebar()
 }
+const showBackArrow = computed(() => isPhone.value ? state.mobileDrawerOpen : !state.sidebarCollapsed)
+const hamburgerLabel = computed(() => isPhone.value
+  ? (state.mobileDrawerOpen ? 'Close navigation' : 'Open navigation')
+  : (state.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'))
 </script>
 
 <template>
@@ -37,11 +41,12 @@ function handleHamburgerClick() {
       v-if="hasSidebar"
       class="natca-shell-breadcrumb-hamburger"
       type="button"
-      aria-label="Toggle sidebar"
+      :aria-label="hamburgerLabel"
+      :aria-expanded="isPhone ? state.mobileDrawerOpen : undefined"
       @click="handleHamburgerClick"
     >
-      <!-- Left arrow when sidebar expanded, hamburger when collapsed -->
-      <svg v-if="!state.sidebarCollapsed" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Left arrow when the sidebar is open (docked or drawer), hamburger otherwise -->
+      <svg v-if="showBackArrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 18 9 12 15 6" />
       </svg>
       <svg v-else width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
