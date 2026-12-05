@@ -6,6 +6,8 @@ import type { NatcaNavSection, NatcaNavItem } from '../types'
 
 const props = defineProps<{
   sections: NatcaNavSection[]
+  /** NAT-2882: true while rendered as the open phone drawer (NatcaShell sets it). */
+  drawer?: boolean
 }>()
 
 defineSlots<{
@@ -46,7 +48,11 @@ function isActive(item: NatcaNavItem): boolean {
 </script>
 
 <template>
-  <aside class="natca-shell-sidebar">
+  <aside
+    class="natca-shell-sidebar"
+    :aria-label="drawer ? 'Navigation drawer' : undefined"
+    :aria-modal="drawer ? 'true' : undefined"
+  >
     <div class="natca-shell-sidebar-inner">
       <template v-for="section in sections" :key="section.title">
         <div class="natca-shell-sec-title">{{ section.title }}</div>

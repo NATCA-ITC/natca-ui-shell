@@ -64,9 +64,16 @@ in `mynatca/hub`, `mynatca/bid`, `mynatca/dms`, `mynatca/pay`,
 ### Page gutter and the phone breakpoint
 
 There is **one** phone breakpoint: **`max-width: 768px`**. At that width the
-shell hides the sidebar, tightens its chrome, collapses `NatcaTopBarAction` to
-icon-only, and drops the gutter. JS gets it as `NATCA_PHONE_BREAKPOINT` (768)
-or `NATCA_PHONE_MEDIA_QUERY`; CSS documents it as `--natca-phone-breakpoint`.
+shell turns the sidebar into a **drawer** behind the breadcrumb-row hamburger
+(0.4.0-beta.38, NAT-2882 — before that the sidebar and the hamburger were both
+hidden and an admin page had no nav at all), tightens its chrome, collapses
+`NatcaTopBarAction` to icon-only, and drops the gutter. The drawer closes on
+navigation, Escape, backdrop tap, or growing past the breakpoint; apps do
+nothing — `useShellState().mobileDrawerOpen` is shell-owned. JS gets the
+breakpoint as `NATCA_PHONE_BREAKPOINT` (768), `NATCA_PHONE_MEDIA_QUERY`, or
+the reactive `usePhoneBreakpoint()`; CSS documents it as
+`--natca-phone-breakpoint`. On short desktop windows the sidebar **scrolls**;
+its rows never shrink (also beta.38).
 App-side phone rules use the same value — not 600px, not 374px.
 `NatcaPageHeader` stacks its actions under the title at this breakpoint too
 (0.4.0-beta.34). It used 600px before, so between 601px and 768px the header

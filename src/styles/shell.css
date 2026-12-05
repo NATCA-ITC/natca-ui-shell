@@ -274,6 +274,11 @@
 .natca-shell-body { display: flex; flex: 1; overflow: hidden; }
 .natca-shell-sidebar { width: 240px; background: var(--color-shell-sidebar); border-right: 1px solid var(--color-border-light); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; transition: width 300ms cubic-bezier(0.4,0,0.2,1); }
 .natca-shell-sidebar-inner { padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; overflow-x: hidden; }
+/* NAT-2882: the headings and links carry overflow:hidden (for the collapse
+   ellipsis), which drops a flex item's min-height to 0 — so on a short window
+   the column squashed every row (28→22px, 36→27px at 720px tall) instead of
+   scrolling. Pin them and let the inner column scroll. */
+.natca-shell-sidebar-inner > * { flex-shrink: 0; }
 .natca-shell-sec-title { font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--color-text-faint); padding: 10px 10px 4px; white-space: nowrap; overflow: hidden; transition: opacity 250ms; }
 .natca-shell-nav-link { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 7px; text-decoration: none; color: var(--color-text-muted); font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; transition: all 150ms; }
 .natca-shell-nav-link:hover { background: var(--overlay-hover); color: var(--color-text-hover); }
@@ -390,8 +395,40 @@
     --natca-page-gutter-bottom: 24px;
   }
   .natca-page-section { padding: 16px 0; }
-  .natca-shell-sidebar { display: none; }
-  .natca-shell-breadcrumb-hamburger { display: none; }
+  /* NAT-2882: on phones the sidebar is a DRAWER, not gone. It was
+     display:none here, with the hamburger hidden too, so an admin page had
+     no nav at all at ≤768. The drawer slides over the tabs/breadcrumb rows
+     and the content (its containing block is .natca-shell-below-topbar, so
+     .natca-shell-body's overflow:hidden does not clip it); the hamburger in
+     the breadcrumb row toggles it; NatcaShell closes it on route change,
+     Escape, backdrop click, or growing past the breakpoint. The desktop
+     collapse variant is suppressed in this mode (NatcaShell drops the
+     .natca-shell-collapsed class on phones), so the width/opacity rules
+     above never fight the drawer. */
+  .natca-shell-below-topbar { position: relative; }
+  .natca-shell-sidebar {
+    position: absolute; top: 0; left: 0; bottom: 0; z-index: 70;
+    width: min(280px, 85vw);
+    border-right: 1px solid var(--color-border);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 240ms;
+  }
+  .natca-shell.natca-shell-drawer-open .natca-shell-sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+  }
+  .natca-shell-drawer-backdrop {
+    position: absolute; inset: 0; z-index: 69;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  /* The in-sidebar collapse chevron is a desktop control. */
+  .natca-shell-sidebar-toggle { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .natca-shell-sidebar { transition: none; }
+  }
   .natca-shell-topbar { gap: 4px; } /* padding follows --natca-page-gutter (12px here) */
   .natca-shell-topbar-right { --natca-shell-topbar-gap: 2px; }
   .natca-shell-wordmark { display: none; }
