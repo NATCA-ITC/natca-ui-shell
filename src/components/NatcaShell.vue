@@ -5,12 +5,16 @@ import { useTheme } from 'vuetify'
 import { useShellState } from '../composables/useShellState'
 import { useNatcaTheme } from '../composables/useNatcaTheme'
 import { usePhoneBreakpoint } from '../composables/usePhoneBreakpoint'
+import { useNavRail } from '../composables/useNavRail'
+import { findActiveNavPage, navAreaBreadcrumbs, navAreasToSections } from '../lib/navAreas'
 import type { NatcaShellProps } from '../types'
 import { natcaApps } from '../data/natcaApps'
 import NatcaTopBar from './NatcaTopBar.vue'
 import NatcaTabNav from './NatcaTabNav.vue'
 import NatcaBreadcrumbRow from './NatcaBreadcrumbRow.vue'
 import NatcaSidebar from './NatcaSidebar.vue'
+import NatcaNavRail from './NatcaNavRail.vue'
+import NatcaNavPanel from './NatcaNavPanel.vue'
 import NatcaSearchDrawer from './NatcaSearchDrawer.vue'
 import NatcaAppSwitcher from './NatcaAppSwitcher.vue'
 import NatcaDiscordSupport from './NatcaDiscordSupport.vue'
@@ -83,8 +87,41 @@ watch(
   { immediate: true }
 )
 
-const hasSidebar = computed(() => !!props.sidebarSections && props.sidebarSections.length > 0)
-const hasBreadcrumbs = computed(() => !!props.breadcrumbs && props.breadcrumbs.length > 0)
+// NAT-2895 / mn R455: RAIL mode. `navAreas` wins over `sidebarSections`.
+const railMode = computed(() => !!props.navAreas && props.navAreas.length > 0)
+if (import.meta.env.DEV) {
+  watch([() => props.navAreas, () => props.sidebarSections], ([areas, sections]) => {
+    if (areas?.length && sections?.length) {
+      console.warn('[NatcaShell] both `navAreas` and `sidebarSections` are set; `navAreas` (rail mode) is used and `sidebarSections` is ignored.')
+    }
+  }, { immediate: true })
+}
+const navMatch = computed(() => railMode.value ? findActiveNavPage(props.navAreas!, route.path) : undefined)
+const activeArea = computed(() => navMatch.value?.area)
+const showPanel = computed(() => railMode.value && !!activeArea.value && activeArea.value.pages.length > 1)
+const rail = useNavRail({
+  storageKey: computed(() => props.railStorageKey ?? `natca-rail-pinned:${props.appId}`),
+  defaultPinned: computed(() => props.railPinnedDefault),
+})
+// On phones the areas flatten into the ordinary drawer (NAT-2882), so a rail
+// app gets the same hamburger + scrim behaviour as a sidebar app.
+const railDrawerSections = computed(() => railMode.value ? navAreasToSections(props.navAreas!) : [])
+
+// Sidebar (docked or drawer) exists when the app gave sections, or in rail
+// mode on a phone. On desktop in rail mode the hamburger goes away: Pin
+// replaces it.
+const hasSidebar = computed(() => !railMode.value && !!props.sidebarSections && props.sidebarSections.length > 0)
+const hasDrawerNav = computed(() => hasSidebar.value || (railMode.value && isPhone.value))
+const hasAnyNav = computed(() => hasSidebar.value || railMode.value)
+
+// Rail mode derives "root / Area / Page" when the app passes no crumbs for the
+// route; an explicit `breadcrumbs` prop always wins.
+const effectiveBreadcrumbs = computed(() => {
+  if (props.breadcrumbs && props.breadcrumbs.length > 0) return props.breadcrumbs
+  if (railMode.value) return navAreaBreadcrumbs(props.navAreas!, route.path, props.navRoot ?? [])
+  return []
+})
+const hasBreadcrumbs = computed(() => effectiveBreadcrumbs.value.length > 0)
 
 // Apps shown in the switcher — drop any flagged `hidden` (e.g. DMS pre-launch).
 const visibleApps = computed(() => (props.apps ?? []).filter((app) => !app.hidden))
@@ -97,9 +134,12 @@ const vuetifyThemeClass = computed(() => vuetifyTheme.name.value ? `v-theme--${v
 const shellClasses = computed(() => ({
   'natca-shell': true,
   [vuetifyThemeClass.value]: true,
-  'natca-shell-collapsed': state.sidebarCollapsed && !isPhone.value,
-  'natca-shell-drawer-open': hasSidebar.value && drawerOpen.value,
-  'natca-shell-no-sidebar': !hasSidebar.value,
+  'natca-shell-collapsed': hasSidebar.value && state.sidebarCollapsed && !isPhone.value,
+  'natca-shell-drawer-open': hasDrawerNav.value && drawerOpen.value,
+  'natca-shell-no-sidebar': !hasAnyNav.value,
+  'natca-shell-rail-mode': railMode.value && !isPhone.value,
+  'natca-shell-rail-pinned': railMode.value && !isPhone.value && rail.pinned.value,
+  'natca-shell-rail-open': railMode.value && !isPhone.value && rail.open.value && !rail.pinned.value,
   'natca-shell-no-breadcrumb': !hasBreadcrumbs.value,
 }))
 
@@ -167,8 +207,8 @@ function handleShellClick(e: MouseEvent) {
            safely. With no crumbs the row goes bare and collapses to nothing
            unless something has actually teleported in. -->
       <NatcaBreadcrumbRow
-        :breadcrumbs="breadcrumbs ?? []"
-        :has-sidebar="hasSidebar"
+        :breadcrumbs="effectiveBreadcrumbs"
+        :has-sidebar="hasDrawerNav"
       >
         <template #right>
           <slot name="breadcrumb-right" />
@@ -177,14 +217,35 @@ function handleShellClick(e: MouseEvent) {
 
       <!-- NAT-2882: phone-only scrim behind the sidebar drawer. -->
       <div
-        v-if="hasSidebar && drawerOpen"
+        v-if="hasDrawerNav && drawerOpen"
         class="natca-shell-drawer-backdrop"
         aria-hidden="true"
         @click="closeMobileDrawer"
       />
 
       <div class="natca-shell-body">
-        <NatcaSidebar v-if="hasSidebar" :sections="sidebarSections!" :drawer="drawerOpen">
+        <!-- NAT-2895: rail mode on desktop — icon rail + optional secondary panel. -->
+        <template v-if="railMode && !isPhone">
+          <NatcaNavRail
+            :areas="navAreas!"
+            :active-area-id="activeArea?.id"
+            :pinned="rail.pinned.value"
+            :open="rail.open.value"
+            @update:open="(v: boolean) => (rail.open.value = v)"
+            @toggle-pin="rail.togglePinned()"
+          />
+          <NatcaNavPanel
+            v-if="showPanel"
+            :area="activeArea!"
+            :active-page-id="navMatch?.page.id"
+          />
+        </template>
+        <!-- Sidebar apps, and rail apps on phones (areas flattened into the drawer). -->
+        <NatcaSidebar
+          v-else-if="hasDrawerNav"
+          :sections="hasSidebar ? sidebarSections! : railDrawerSections"
+          :drawer="drawerOpen"
+        >
           <template #footer>
             <slot name="sidebar-footer" />
           </template>

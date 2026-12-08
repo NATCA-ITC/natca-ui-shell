@@ -91,6 +91,54 @@ the crumbs share one left edge at every width. Need the value in a view's own
 layout (a full-bleed band, a sticky bar)? Use `var(--natca-page-gutter)`; never
 a literal.
 
+### Admin navigation rail (`navAreas`, 0.4.0-beta.39+)
+
+Admin surfaces with many pages use the shell's **rail mode** instead of a flat
+`sidebarSections` list (NAT-2895; approved from the R455 mockup, 2026-12-08).
+It is opt-in: pass `navAreas` to `<NatcaShell>` and leave `sidebarSections`
+off. BID and every other `sidebarSections` app render exactly as before.
+
+What the shell draws:
+
+| | Width | When |
+|---|---|---|
+| **Rail** (primary) — one button per area, icons only | 56px of layout | always |
+| Rail expanded — labels + a page count for multi-page areas | 232px **overlay**, nothing reflows | hover or keyboard focus, closes on leave / Escape / picking an area |
+| Rail **pinned** — the Pin at the bottom | 232px of layout | user choice, persisted in `localStorage` (`natca-rail-pinned:<appId>`) |
+| **Panel** (secondary) — the active area's pages | 240px (the old sidebar width) | only when the active area has **more than one** page |
+| Phone (≤768px) | drawer | areas flatten into the NAT-2882 drawer behind the hamburger |
+
+Rules:
+
+1. **Areas are app config.** Which areas exist, their names and their order are
+   the app's decision (mn: Organization naming, where Seniority sits). The shell
+   never hard-codes an area and never reorders them.
+2. **Picking an area goes to its first page.** Order `pages` so the first one is
+   the landing page. A one-page area is a direct link and shows no panel.
+3. **Breadcrumbs derive themselves.** With no `breadcrumbs` for the route the
+   shell renders `navRoot` + Area + Page, dropping Area for a one-page area:
+   *Home / Admin / Employer Data / Review Queue* but *Home / Admin / Overview*.
+   A route that passes `breadcrumbs` (a detail page, `/teams/:id`) keeps them.
+4. **Active state is the longest route prefix**, across every page of every
+   area — the same rule as tabs and the sidebar. `/admin/teams/42` lights
+   *Teams* and its area. `findActiveNavPage()` / `navAreaBreadcrumbs()` are
+   exported if route meta needs the same answer.
+5. **The hamburger goes away on desktop** in rail mode; Pin replaces it. It
+   comes back on phones, where it opens the drawer.
+6. **Pin default is yours**, including by viewport: `:rail-pinned-default="w => w >= 1280"`
+   keeps a 1024px window at 56px + 240px (a pinned rail there leaves 552px of
+   content). A stored user choice always beats the default.
+7. Tokens only. The rail and panel use the sidebar's tokens (`--color-shell-sidebar`,
+   `--overlay-hover`, `rgba(var(--natca-red-rgb), .15)`, `--shadow-lg`); do not
+   restyle them from the app.
+
+Accessibility the shell provides: rail items are `<button aria-label>` with
+`aria-current="true"` on the active area; focus expands the rail; the Pin has
+`aria-pressed`; the panel is `<nav aria-label="<Area> pages">` with
+`aria-current="page"` on the active link; `prefers-reduced-motion` drops the
+transitions. Playground: `/rail/review-queue` (multi-page), `/rail/import`
+(single-page), `?pin=1|0` to force the pin state.
+
 ### Section title styling
 
 Every section title uses the same red-underline pattern. The

@@ -293,6 +293,44 @@
 .natca-shell-sidebar-toggle:hover { background: var(--overlay-hover); color: var(--color-text-primary); border-color: var(--overlay-border-hover); }
 .natca-shell-toggle-icon { transition: transform 300ms cubic-bezier(0.4,0,0.2,1); }
 
+/* ── Navigation rail + secondary panel (rail mode, NAT-2895 / mn R455) ── */
+/* Opt-in via NatcaShell `navAreas`. The SLOT keeps 56px of layout (232px when
+   pinned); the rail itself is absolutely positioned inside it, so widening on
+   hover/focus overlays the page and reflows nothing. Geometry and colours are
+   the R455 mockup's, which were themselves copied from these tokens. The
+   panel is the docked sidebar's 240px. Phones never reach these rules: at
+   ≤768px NatcaShell flattens the areas into the NAT-2882 drawer instead. */
+.natca-shell-rail-slot { width: 56px; flex-shrink: 0; position: relative; z-index: 30; transition: width 200ms cubic-bezier(0.4,0,0.2,1); }
+.natca-shell.natca-shell-rail-pinned .natca-shell-rail-slot { width: 232px; }
+.natca-shell-rail { position: absolute; top: 0; left: 0; bottom: 0; width: 56px; background: var(--color-shell-sidebar); border-right: 1px solid var(--color-border-light); display: flex; flex-direction: column; overflow: hidden; transition: width 200ms cubic-bezier(0.4,0,0.2,1), box-shadow 200ms; }
+.natca-shell-rail--expanded { width: 232px; }
+.natca-shell-rail--overlay { box-shadow: var(--shadow-lg); }
+.natca-shell-rail-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 10px 0; display: flex; flex-direction: column; gap: 2px; }
+.natca-shell-rail-list > *, .natca-shell-rail-foot > * { flex-shrink: 0; }
+.natca-shell-rail-sep { height: 1px; background: var(--color-border-light); margin: 6px 12px; }
+.natca-shell-rail-item { display: flex; align-items: center; gap: 12px; height: 38px; margin: 0 8px; padding: 0 11px; border-radius: 7px; border: 0; background: transparent; color: var(--color-text-muted); cursor: pointer; text-align: left; white-space: nowrap; overflow: hidden; font: inherit; transition: background 150ms, color 150ms; }
+.natca-shell-rail-item:hover { background: var(--overlay-hover); color: var(--color-text-hover); }
+.natca-shell-rail-item:focus-visible { outline: 2px solid var(--natca-sky); outline-offset: -2px; }
+.natca-shell-rail-item:hover .natca-shell-nav-icon { opacity: 1; }
+.natca-shell-rail-item.natca-shell-active { background: rgba(var(--natca-red-rgb), 0.15); color: var(--color-text-primary); }
+.natca-shell-rail-item.natca-shell-active .natca-shell-nav-icon { color: var(--natca-red); opacity: 1; }
+.natca-shell-rail-label { font-size: 13px; font-weight: 500; flex: 1; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity 150ms; }
+.natca-shell-rail-count { font-size: 10.5px; font-weight: 600; color: var(--color-text-faint); opacity: 0; transition: opacity 150ms; }
+.natca-shell-rail--expanded .natca-shell-rail-label, .natca-shell-rail--expanded .natca-shell-rail-count { opacity: 1; }
+.natca-shell-rail-foot { border-top: 1px solid var(--color-border-light); padding: 8px 0; display: flex; flex-direction: column; }
+.natca-shell-rail-pin--on { color: var(--color-text-primary); }
+.natca-shell-rail-pin--on .natca-shell-nav-icon { color: var(--natca-red); opacity: 1; }
+/* Secondary panel: only mounted for an area with more than one page. */
+.natca-shell-panel { width: 240px; flex-shrink: 0; background: var(--color-shell-sidebar); border-right: 1px solid var(--color-border-light); display: flex; flex-direction: column; min-height: 0; }
+.natca-shell-panel-head { padding: 16px 16px 8px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.natca-shell-panel-icon { color: var(--natca-red); opacity: 1; }
+.natca-shell-panel-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.natca-shell-panel-list { padding: 4px 8px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+.natca-shell-panel-list > * { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .natca-shell-rail, .natca-shell-rail-slot, .natca-shell-rail-label, .natca-shell-rail-count { transition: none; }
+}
+
 /* ── Content Area ── */
 /* NAT-1082: the content box is a flex column with a full-height inner floor,
    so a page whose last child sets `margin-top: auto` (an app footer) gets

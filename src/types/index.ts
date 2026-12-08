@@ -42,8 +42,39 @@ export interface NatcaNavItem {
 }
 
 export interface NatcaNavSection {
+  /** Section heading. Empty string renders the items with no heading (used by
+   *  the shell when it flattens `navAreas` into the phone drawer). */
   title: string
   items: NatcaNavItem[]
+}
+
+/**
+ * One page inside a navigation-rail area (NAT-2895 / mn R455). The same shape
+ * as `NatcaNavItem` but `to` is required: a rail page is always a route.
+ */
+export interface NatcaNavPage {
+  id: string
+  label: string
+  /** MDI icon name. Shown in the secondary panel and in the phone drawer. */
+  icon?: string
+  to: RouteLocationRaw
+  badge?: string | number
+}
+
+/**
+ * One area in the navigation rail (NAT-2895 / mn R455). An area with ONE page
+ * is a direct link and shows no secondary panel; an area with two or more
+ * pages opens the 240px panel listing them. Which areas exist and what they
+ * are called is app configuration — the shell never hard-codes an area.
+ */
+export interface NatcaNavArea {
+  id: string
+  label: string
+  /** MDI icon name. Required: the collapsed rail is icons only. */
+  icon: string
+  pages: NatcaNavPage[]
+  /** Draw a separator line above this area in the rail. */
+  separatorBefore?: boolean
 }
 
 export interface NatcaApp {
@@ -112,6 +143,35 @@ export interface NatcaShellProps {
   authenticated?: boolean
   facility?: string
   sidebarSections?: NatcaNavSection[]
+  /**
+   * Navigation RAIL mode (0.4.0-beta.39, NAT-2895 / mn R455). Opt-in: when
+   * set and non-empty the shell renders a 56px icon rail (hover/focus expands
+   * it as an overlay; a Pin keeps it open at 232px) plus a 240px secondary
+   * panel for the active area when that area has more than one page. Takes
+   * precedence over `sidebarSections`. At the phone breakpoint the areas are
+   * flattened into the standard drawer behind the breadcrumb-row hamburger.
+   */
+  navAreas?: NatcaNavArea[]
+  /**
+   * Rail mode only. Crumbs placed BEFORE the derived "Area / Page" trail when
+   * the app passes no `breadcrumbs` for the route — e.g.
+   * `[{ label: 'Home', to: '/' }, { label: 'Admin', to: '/admin' }]`. The Area
+   * crumb is dropped for a single-page area. An explicit `breadcrumbs` prop
+   * always wins, so detail pages (`/members/:id`) keep their own trail.
+   */
+  navRoot?: NatcaBreadcrumb[]
+  /**
+   * Rail mode only. Whether the rail starts pinned when the user has not yet
+   * chosen (nothing in localStorage). A function receives the viewport width,
+   * so an app can pin by default on wide screens and not on narrow ones:
+   * `w => w >= 1280`. Default `false`.
+   */
+  railPinnedDefault?: boolean | ((viewportWidth: number) => boolean)
+  /**
+   * Rail mode only. localStorage key for the user's pin choice. Defaults to
+   * `natca-rail-pinned:<appId>` so two apps on one origin do not share it.
+   */
+  railStorageKey?: string
   breadcrumbs?: NatcaBreadcrumb[]
   apps?: NatcaApp[]
   showSearch?: boolean
