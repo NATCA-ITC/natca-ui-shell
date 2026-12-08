@@ -102,17 +102,23 @@ test.describe('Responsive Tab Nav', () => {
   }
 
   // Mobile-specific checks
-  test('iphone-12-pro — no breadcrumb hamburger when sidebar hidden', async ({ page }) => {
+  test('iphone-12-pro — breadcrumb hamburger opens the sidebar drawer', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${BASE}/admin`)
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(500)
 
-    // Hamburger should be hidden on mobile even for admin variant
+    // NAT-2882: before beta.38 the sidebar AND the hamburger were hidden on
+    // phones, so an admin page had no nav at all. Now the hamburger stays and
+    // toggles a drawer; this used to assert the hamburger was hidden.
     const hamburger = page.locator('.natca-shell-breadcrumb-hamburger')
-    if (await hamburger.count() > 0) {
-      await expect(hamburger).not.toBeVisible()
-    }
+    await expect(hamburger).toBeVisible()
+    await expect(hamburger).toHaveAttribute('aria-expanded', 'false')
+    await hamburger.click()
+    await page.waitForTimeout(400)
+    await expect(hamburger).toHaveAttribute('aria-expanded', 'true')
+    const left = await page.evaluate(() => document.querySelector('.natca-shell-sidebar')!.getBoundingClientRect().left)
+    expect(left).toBe(0)
   })
 
   // Member variant (7 tabs, no sidebar)

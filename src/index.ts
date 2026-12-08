@@ -178,6 +178,7 @@ export { NATCA_PHONE_BREAKPOINT, NATCA_PHONE_MEDIA_QUERY } from './lib/breakpoin
 // Composables
 export { useShellState } from './composables/useShellState'
 export { useNatcaTheme } from './composables/useNatcaTheme'
+export { usePhoneBreakpoint } from './composables/usePhoneBreakpoint'
 
 // Vuetify theme preset
 export {
