@@ -51,6 +51,55 @@ setTheme(localStorage.getItem('natca-theme') ?? 'dark')
 
 The shell includes a sun/moon theme toggle in the topbar by default. To disable: `:show-theme-toggle="false"`.
 
+#### Admin navigation rail — `navAreas` (0.4.0-beta.39+)
+
+For admin surfaces with many pages (mn admin). Opt-in; `sidebarSections` apps
+are untouched. Contract and rules: page-patterns.md → "Admin navigation rail".
+
+```ts
+import type { NatcaNavArea, NatcaBreadcrumb } from '@natca-itc/ui-shell'
+
+// Which areas exist, their names and order are YOUR config.
+const navAreas: NatcaNavArea[] = [
+  { id: 'overview', label: 'Overview', icon: 'mdi-view-dashboard',
+    pages: [{ id: 'overview', label: 'Overview', to: '/admin' }] },              // 1 page → link, no panel
+  { id: 'organization', label: 'Organization', icon: 'mdi-account-group', separatorBefore: true,
+    pages: [
+      { id: 'teams', label: 'Teams', icon: 'mdi-account-group', to: '/admin/teams' },   // first page = landing
+      { id: 'team-types', label: 'Team Types', icon: 'mdi-shield-account-outline', to: '/admin/team-types' },
+    ] },                                                                        // 2+ pages → 240px panel
+]
+const navRoot: NatcaBreadcrumb[] = [{ label: 'Home', to: '/' }, { label: 'Admin', to: '/admin' }]
+```
+
+```vue
+<NatcaShell app-id="mn" app-name="MyNATCA" :tabs="tabs" :user="user"
+  :nav-areas="navAreas"
+  :nav-root="navRoot"
+  :rail-pinned-default="w => w >= 1280"
+  :breadcrumbs="route.meta.breadcrumbs">   <!-- optional: wins over the derived trail when set -->
+  <router-view />
+</NatcaShell>
+```
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `navAreas` | `NatcaNavArea[]` | — | Turns rail mode on. Takes precedence over `sidebarSections` (dev warning if both are set). |
+| `navRoot` | `NatcaBreadcrumb[]` | `[]` | Crumbs before the derived *Area / Page*. Area is dropped for a one-page area. |
+| `railPinnedDefault` | `boolean \| (viewportWidth) => boolean` | `false` | Used until the user clicks Pin; a function is re-evaluated on resize. |
+| `railStorageKey` | `string` | `natca-rail-pinned:<appId>` | localStorage key for the user's pin choice. |
+
+`NatcaNavArea { id, label, icon (required, MDI), pages: NatcaNavPage[], separatorBefore? }`,
+`NatcaNavPage { id, label, icon?, to (required), badge? }`.
+
+Behaviour: 56px icon rail; hover/focus expands it to 232px **over** the page;
+Pin makes the 232px layout and persists; picking an area routes to its first
+page and closes an unpinned rail; the panel appears only for multi-page areas;
+on phones (≤768px) the areas flatten into the drawer behind the hamburger.
+Helpers `findActiveNavPage(areas, path)`, `navAreaBreadcrumbs(areas, path, root)`
+and `navAreasToSections(areas)` are exported for apps that build route meta
+from the same list.
+
 #### Topbar actions — `NatcaTopBarAction` (0.4.0-beta.33+)
 
 App controls go in the `#toolbar-actions` slot as `NatcaTopBarAction`. Icon +

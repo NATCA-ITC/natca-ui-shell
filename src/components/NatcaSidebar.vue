@@ -54,8 +54,10 @@ function isActive(item: NatcaNavItem): boolean {
     :aria-modal="drawer ? 'true' : undefined"
   >
     <div class="natca-shell-sidebar-inner">
-      <template v-for="section in sections" :key="section.title">
-        <div class="natca-shell-sec-title">{{ section.title }}</div>
+      <template v-for="(section, idx) in sections" :key="section.title || `sec-${idx}`">
+        <!-- NAT-2895: an untitled section (the shell's flattened rail areas on
+             phones) renders its items with no heading. -->
+        <div v-if="section.title" class="natca-shell-sec-title">{{ section.title }}</div>
         <router-link
           v-for="item in section.items"
           :key="item.id"

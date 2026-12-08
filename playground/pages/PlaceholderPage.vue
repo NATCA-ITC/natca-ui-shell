@@ -72,6 +72,7 @@ const title = computed(() => {
 const shellMode = computed(() => {
   if (route.path.startsWith('/member')) return 'member (BID)'
   if (route.path.startsWith('/minimal')) return 'minimal (PayChecker)'
+  if (route.path.startsWith('/rail')) return 'rail (admin, R455)'
   return 'admin (Hub)'
 })
 </script>

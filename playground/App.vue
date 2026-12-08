@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { NatcaShell, NatcaAppFooter, NatcaTopBarAction } from '@/index'
 import type { NatcaTab, NatcaNavSection, NatcaBreadcrumb, NatcaApp, NatcaUser, NatcaProfileMenuItem } from '@/types'
+import { railAreas, railRoot } from './railAreas'
 
 const route = useRoute()
 
@@ -60,6 +61,7 @@ const adminSidebar: NatcaNavSection[] = [
       { id: 'blocks', label: 'Block layout', icon: 'mdi-view-grid-plus', to: '/admin/blocks' },
       { id: 'design-standards', label: 'Design Standards', icon: 'mdi-palette', to: '/admin/design-standards' },
       { id: 'auth-landing', label: 'Auth Landing (demo)', icon: 'mdi-login', to: '/auth' },
+      { id: 'rail-demo', label: 'Nav rail (R455 demo)', icon: 'mdi-view-split-vertical', to: '/rail/review-queue' },
     ],
   },
 ]
@@ -99,13 +101,27 @@ const minimalTabs: NatcaTab[] = [
 
 // ── Derived props based on route ──
 
-type ShellMode = 'admin' | 'member' | 'minimal'
+type ShellMode = 'admin' | 'member' | 'minimal' | 'rail'
 
 const mode = computed<ShellMode>(() => {
   const path = route.path
   if (path.startsWith('/member')) return 'member'
   if (path.startsWith('/minimal')) return 'minimal'
+  if (path.startsWith('/rail')) return 'rail'
   return 'admin'
+})
+
+// NAT-2895 / mn R455: the rail's pin default is app config. ?pin=1 / ?pin=0
+// stores that choice (as if the user had clicked Pin) so a deep link shows a
+// known state; otherwise, with no stored choice, pinned on wide screens and
+// unpinned under 1280px (mn's 1024 concern).
+const railPinnedDefault = computed(() => {
+  const q = route.query.pin
+  if (q === '1' || q === '0') {
+    localStorage.setItem('natca-rail-pinned:mn', q)
+    return q === '1'
+  }
+  return (w: number) => w >= 1280
 })
 
 const bidProfileMenu: NatcaProfileMenuItem[] = [
@@ -124,6 +140,10 @@ const shellConfig = computed(() => {
       return { appId: 'bid', appName: 'BID', tabs: memberTabs, sidebarSections: undefined, profileMenuItems: bidProfileMenu }
     case 'minimal':
       return { appId: 'pay', appName: 'PayChecker', tabs: minimalTabs, sidebarSections: undefined }
+    case 'rail':
+      // Admin rail (R455). The member tabs stay, as they do in mn's admin; the
+      // areas and root crumbs come from railAreas.ts.
+      return { appId: 'mn', appName: 'MyNATCA', tabs: memberTabs, sidebarSections: undefined, navAreas: railAreas, navRoot: railRoot }
   }
 })
 
@@ -202,6 +222,9 @@ const breadcrumbs = computed<NatcaBreadcrumb[] | undefined>(() => {
     :user="isGuest ? undefined : user"
     :facility="facility"
     :sidebar-sections="shellConfig.sidebarSections"
+    :nav-areas="shellConfig.navAreas"
+    :nav-root="shellConfig.navRoot"
+    :rail-pinned-default="railPinnedDefault"
     :breadcrumbs="breadcrumbs"
     :apps="apps"
     :profile-menu-items="shellConfig.profileMenuItems"

@@ -8,6 +8,7 @@ import BlocksPage from './pages/BlocksPage.vue'
 import AuthLandingPage from './pages/AuthLandingPage.vue'
 import AuthLandingStackedPage from './pages/AuthLandingStackedPage.vue'
 import PageGutterPage from './pages/PageGutterPage.vue'
+import { railRoutes } from './railAreas'
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -148,6 +149,26 @@ export const router = createRouter({
       path: '/admin/settings',
       component: PlaceholderPage,
       meta: { title: 'Settings', breadcrumbs: [{ label: 'Hub', to: '/admin' }, { label: 'Settings' }] },
+    },
+
+    // ── Admin RAIL (Variant 4, NAT-2895 / mn R455): icon rail + secondary panel ──
+    // No `breadcrumbs` meta on purpose: the shell derives Home / Admin / Area / Page
+    // from `navAreas` + `navRoot`. One route keeps explicit crumbs to prove they win.
+    { path: '/rail', redirect: '/rail/overview' },
+    ...railRoutes.map(r => ({ ...r, component: PlaceholderPage })),
+    {
+      path: '/rail/teams/:id',
+      component: PlaceholderPage,
+      meta: {
+        title: 'Team detail',
+        breadcrumbs: [
+          { label: 'Home', to: '/member' },
+          { label: 'Admin', to: '/rail/overview' },
+          { label: 'Organization', to: '/rail/teams' },
+          { label: 'Teams', to: '/rail/teams' },
+          { label: ':id' },
+        ],
+      },
     },
 
     // ── BID Member (Variant 2: tabs only, no sidebar) ──

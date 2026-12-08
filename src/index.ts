@@ -11,6 +11,8 @@ import NatcaDiscordSupport from './components/NatcaDiscordSupport.vue'
 import NatcaTabNav from './components/NatcaTabNav.vue'
 import NatcaBreadcrumbRow from './components/NatcaBreadcrumbRow.vue'
 import NatcaSidebar from './components/NatcaSidebar.vue'
+import NatcaNavRail from './components/NatcaNavRail.vue'
+import NatcaNavPanel from './components/NatcaNavPanel.vue'
 import NatcaSearchDrawer from './components/NatcaSearchDrawer.vue'
 import NatcaAppSwitcher from './components/NatcaAppSwitcher.vue'
 import NatcaAuthLayout from './components/NatcaAuthLayout.vue'
@@ -61,6 +63,8 @@ export {
   NatcaTabNav,
   NatcaBreadcrumbRow,
   NatcaSidebar,
+  NatcaNavRail,
+  NatcaNavPanel,
   NatcaSearchDrawer,
   NatcaAppSwitcher,
   NatcaAuthLayout,
@@ -179,6 +183,10 @@ export { NATCA_PHONE_BREAKPOINT, NATCA_PHONE_MEDIA_QUERY } from './lib/breakpoin
 export { useShellState } from './composables/useShellState'
 export { useNatcaTheme } from './composables/useNatcaTheme'
 export { usePhoneBreakpoint } from './composables/usePhoneBreakpoint'
+// Rail-mode helpers (NAT-2895 / mn R455): the same prefix match and crumb
+// derivation NatcaShell uses, for apps that build route meta from `navAreas`.
+export { findActiveNavPage, navAreaBreadcrumbs, navAreasToSections } from './lib/navAreas'
+export type { NatcaNavMatch } from './lib/navAreas'
 
 // Vuetify theme preset
 export {
@@ -200,6 +208,8 @@ export const NatcaUiShell = {
     app.component('NatcaTabNav', NatcaTabNav)
     app.component('NatcaBreadcrumbRow', NatcaBreadcrumbRow)
     app.component('NatcaSidebar', NatcaSidebar)
+    app.component('NatcaNavRail', NatcaNavRail)
+    app.component('NatcaNavPanel', NatcaNavPanel)
     app.component('NatcaSearchDrawer', NatcaSearchDrawer)
     app.component('NatcaAppSwitcher', NatcaAppSwitcher)
     app.component('NatcaAuthLayout', NatcaAuthLayout)
