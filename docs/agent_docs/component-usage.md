@@ -90,14 +90,29 @@ const navRoot: NatcaBreadcrumb[] = [{ label: 'Home', to: '/' }, { label: 'Admin'
 | `railStorageKey` | `string` | `natca-rail-pinned:<appId>` | localStorage key for the user's pin choice. |
 
 `NatcaNavArea { id, label, icon (required, MDI), pages: NatcaNavPage[], separatorBefore? }`,
-`NatcaNavPage { id, label, icon?, to (required), badge? }`.
+`NatcaNavPage { id, label, icon?, to (required), match?, badge? }`.
+
+`match?: string[]` (0.4.0-beta.40+) — extra route prefixes that also select the
+page, for detail routes that do not sit under its `to`:
+
+```ts
+{ id: 'member-finances', label: 'Member Finances', icon: 'mdi-cash-multiple',
+  to: '/admin/employer-data/members/finances',
+  match: ['/admin/employer-data/members/'] }   // lights on /admin/employer-data/members/42/finances
+```
+
+`to` and `match` entries compete as one longest-prefix contest (a longer `to`
+elsewhere still wins). Path strings only; a trailing `/` selects only routes
+beneath it. `NatcaNavItem` accepts the same field, so `sidebarSections` apps and
+the rail's phone drawer honour it too.
 
 Behaviour: 56px icon rail; hover/focus expands it to 232px **over** the page;
 Pin makes the 232px layout and persists; picking an area routes to its first
 page and closes an unpinned rail; the panel appears only for multi-page areas;
 on phones (≤768px) the areas flatten into the drawer behind the hamburger.
-Helpers `findActiveNavPage(areas, path)`, `navAreaBreadcrumbs(areas, path, root)`
-and `navAreasToSections(areas)` are exported for apps that build route meta
+Helpers `findActiveNavPage(areas, path)`, `navAreaBreadcrumbs(areas, path, root)`,
+`navAreasToSections(areas)`, `navPageMatchLength(page, path)` and
+`navPrefixLength(prefix, path)` are exported for apps that build route meta
 from the same list.
 
 #### Topbar actions — `NatcaTopBarAction` (0.4.0-beta.33+)

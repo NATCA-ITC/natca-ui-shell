@@ -37,6 +37,10 @@ export interface NatcaNavItem {
   label: string
   icon?: string
   to?: RouteLocationRaw
+  /** Extra route prefixes that also make this item active (NAT-2897). See
+   *  `NatcaNavPage.match`; NatcaSidebar honours it so the rail's phone drawer
+   *  lights the same item as the rail. */
+  match?: string[]
   badge?: string | number
   section?: string // When set, renders as a section header
 }
@@ -58,6 +62,17 @@ export interface NatcaNavPage {
   /** MDI icon name. Shown in the secondary panel and in the phone drawer. */
   icon?: string
   to: RouteLocationRaw
+  /**
+   * Extra route prefixes that also select this page, and so its area (NAT-2897).
+   * For detail routes that do not sit under `to`: Member Finances at
+   * `/admin/employer-data/members/finances` with
+   * `match: ['/admin/employer-data/members/']` stays active on
+   * `/admin/employer-data/members/42/finances`. Every `to` and every `match`
+   * entry compete as one longest-prefix contest, so a longer `to` on another
+   * page still beats a shorter `match`. Prefixes are path strings (no named
+   * routes); a trailing `/` selects only routes beneath it.
+   */
+  match?: string[]
   badge?: string | number
 }
 

@@ -171,6 +171,14 @@ export const router = createRouter({
       },
     },
 
+    // NAT-2897: a detail route outside its page's `to`. No breadcrumbs meta —
+    // the derived trail must follow the page that `match` selected.
+    {
+      path: '/rail/employer-data/members/:id/finances',
+      component: PlaceholderPage,
+      meta: { title: 'Member finances (detail)' },
+    },
+
     // ── BID Member (Variant 2: tabs only, no sidebar) ──
     {
       path: '/member',

@@ -22,12 +22,23 @@ export const railAreas: NatcaNavArea[] = [
       page('permission-features', 'Permission Features', 'mdi-shield-key-outline'),
     ],
   },
-  { id: 'import', label: 'Import Employer Data', icon: 'mdi-tray-arrow-down', pages: [page('import', 'Import Employer Data', 'mdi-tray-arrow-down')] },
+  // NAT-2897: mirrors mn's real paths. Import sits at the area's root
+  // (`/rail/employer-data`), so it is a prefix of every Employer Data detail
+  // route; without `match` it would win on the Member Finances detail below.
+  { id: 'import', label: 'Import Employer Data', icon: 'mdi-tray-arrow-down', pages: [{ id: 'import', label: 'Import Employer Data', icon: 'mdi-tray-arrow-down', to: `${base}/employer-data` }] },
   {
     id: 'employer-data', label: 'Employer Data', icon: 'mdi-database-outline',
     pages: [
       page('comparison', 'DR Comparison', 'mdi-compare-horizontal'),
-      page('member-finances', 'Member Finances', 'mdi-cash-multiple'),
+      // NAT-2897: the detail lives at /rail/employer-data/members/:id/finances,
+      // which is NOT under this `to`. `match` claims it for this page.
+      {
+        id: 'member-finances', label: 'Member Finances', icon: 'mdi-cash-multiple',
+        to: `${base}/employer-data/members/finances`,
+        match: [`${base}/employer-data/members/`],
+      },
+      // Playground-only page: its longer `to` must beat Member Finances' shorter `match`.
+      { id: 'member-lookup', label: 'Member Lookup', icon: 'mdi-account-search-outline', to: `${base}/employer-data/members/lookup` },
       page('review-queue', 'Review Queue', 'mdi-clipboard-account-outline'),
       page('out-and-back', 'Out and back', 'mdi-swap-horizontal'),
       page('non-payers', 'Non-payers', 'mdi-cash-remove'),
