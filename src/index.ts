@@ -185,7 +185,7 @@ export { useNatcaTheme } from './composables/useNatcaTheme'
 export { usePhoneBreakpoint } from './composables/usePhoneBreakpoint'
 // Rail-mode helpers (NAT-2895 / mn R455): the same prefix match and crumb
 // derivation NatcaShell uses, for apps that build route meta from `navAreas`.
-export { findActiveNavPage, navAreaBreadcrumbs, navAreasToSections } from './lib/navAreas'
+export { findActiveNavPage, navAreaBreadcrumbs, navAreasToSections, navPageMatchLength, navPrefixLength } from './lib/navAreas'
 export type { NatcaNavMatch } from './lib/navAreas'
 
 // Vuetify theme preset

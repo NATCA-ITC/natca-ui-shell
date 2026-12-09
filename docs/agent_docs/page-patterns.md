@@ -123,6 +123,18 @@ Rules:
    area — the same rule as tabs and the sidebar. `/admin/teams/42` lights
    *Teams* and its area. `findActiveNavPage()` / `navAreaBreadcrumbs()` are
    exported if route meta needs the same answer.
+4a. **Detail routes outside a page's `to` use `match`** (0.4.0-beta.40+,
+   NAT-2897). When a page's detail route does not sit under its `to`, list the
+   extra prefixes on the page: Member Finances at
+   `/admin/employer-data/members/finances` with
+   `match: ['/admin/employer-data/members/']` stays lit on
+   `/admin/employer-data/members/42/finances`, where the shorter
+   `/admin/employer-data` (Import) would otherwise win and the panel would
+   vanish. `to` and every `match` entry compete as ONE longest-prefix
+   contest, so a longer `to` on another page still wins; equal lengths go to
+   the earlier page. The derived crumbs and the phone drawer follow the page
+   `match` selected. Use it for genuine detail routes, not to merge two pages:
+   if a page needs a `match` covering another page's `to`, the URLs are wrong.
 5. **The hamburger goes away on desktop** in rail mode; Pin replaces it. It
    comes back on phones, where it opens the drawer.
 6. **Pin default is yours**, including by viewport: `:rail-pinned-default="w => w >= 1280"`
@@ -136,8 +148,8 @@ Accessibility the shell provides: rail items are `<button aria-label>` with
 `aria-current="true"` on the active area; focus expands the rail; the Pin has
 `aria-pressed`; the panel is `<nav aria-label="<Area> pages">` with
 `aria-current="page"` on the active link; `prefers-reduced-motion` drops the
-transitions. Playground: `/rail/review-queue` (multi-page), `/rail/import`
-(single-page), `?pin=1|0` to force the pin state.
+transitions. Playground: `/rail/review-queue` (multi-page), `/rail/employer-data`
+(single-page), `/rail/employer-data/members/42/finances` (selected via `match`), `?pin=1|0` to force the pin state.
 
 ### Section title styling
 

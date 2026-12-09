@@ -3,6 +3,7 @@ import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useShellState } from '../composables/useShellState'
 import type { NatcaNavSection, NatcaNavItem } from '../types'
+import { navPrefixLength } from '../lib/navAreas'
 
 const props = defineProps<{
   sections: NatcaNavSection[]
@@ -29,21 +30,27 @@ watch(() => props.sections, sections => {
 }, { immediate: true })
 const { state, toggleSidebar } = useShellState()
 
+// How strongly `item` claims the current route: its `to` (original rule —
+// equal, or a prefix at a `/` boundary) or any `match` prefix (NAT-2897);
+// -1 when none applies.
+function matchLength(item: NatcaNavItem): number {
+  let best = -1
+  if (item.to) {
+    const resolved = typeof item.to === 'string' ? item.to : (item.to as any).path ?? ''
+    if (route.path === resolved || route.path.startsWith(resolved + '/')) best = resolved.length
+  }
+  for (const m of item.match ?? []) best = Math.max(best, navPrefixLength(m, route.path))
+  return best
+}
+
 function isActive(item: NatcaNavItem): boolean {
-  if (!item.to) return false
-  const resolved = typeof item.to === 'string' ? item.to : (item.to as any).path ?? ''
-  if (route.path === resolved) return true
-  if (!route.path.startsWith(resolved + '/')) return false
-  // Only match if this is the longest matching prefix among all nav items
-  const allItems = props.sections.flatMap(s => s.items)
-  return !allItems.some(other => {
-    // NAT-1340: skip *this* item by reference, not by id — with id-less items
-    // `undefined === undefined` skipped every other item and the shortest
-    // prefix (e.g. `/admin` Overview) lit on every nested route.
-    if (other === item || !other.to) return false
-    const otherPath = typeof other.to === 'string' ? other.to : (other.to as any).path ?? ''
-    return otherPath.length > resolved.length && (route.path.startsWith(otherPath + '/') || route.path === otherPath)
-  })
+  const len = matchLength(item)
+  if (len < 0) return false
+  // Only match if this is the longest matching prefix among all nav items.
+  // NAT-1340: skip *this* item by reference, not by id — with id-less items
+  // `undefined === undefined` skipped every other item and the shortest
+  // prefix (e.g. `/admin` Overview) lit on every nested route.
+  return !props.sections.flatMap(s => s.items).some(other => other !== item && matchLength(other) > len)
 }
 </script>
 

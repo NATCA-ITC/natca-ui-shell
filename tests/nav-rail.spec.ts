@@ -85,7 +85,7 @@ test.describe('rail mode', () => {
     expect(await page.locator('.natca-shell-rail').evaluate((e) => getComputedStyle(e).boxShadow)).not.toBe('none')
     expect(await page.locator('.natca-shell-rail-label').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
     // the count badge shows for multi-page areas only
-    expect(await page.locator('.natca-shell-rail-count').allTextContents()).toEqual(['5', '16', '8', '3'])
+    expect(await page.locator('.natca-shell-rail-count').allTextContents()).toEqual(['5', '17', '8', '3']) // Employer Data: the mockup's 16 + the NAT-2897 Member Lookup
     await page.mouse.move(900, 500)
     await page.waitForTimeout(350)
     expect(await width(page, '.natca-shell-rail')).toBe(56)
@@ -132,7 +132,7 @@ test.describe('rail mode', () => {
     // single-page area
     await page.hover('.natca-shell-rail')
     await page.click('.natca-shell-rail-item[aria-label="Import Employer Data"]')
-    await page.waitForURL('**/rail/import')
+    await page.waitForURL('**/rail/employer-data')
     await page.waitForTimeout(350)
     await expect(page.locator('.natca-shell-panel')).toHaveCount(0)
     expect(await left(page, '.natca-shell-content')).toBe(56)
@@ -211,7 +211,7 @@ test.describe('rail mode', () => {
         await page.click('.natca-shell-rail-pin')
         await page.waitForTimeout(350)
         await shot('pinned-panel')
-        await open(page, '/rail/import?pin=0', { theme, width: w, height: 720 })
+        await open(page, '/rail/employer-data?pin=0', { theme, width: w, height: 720 })
         await shot('single-page-no-panel')
       }
     }
