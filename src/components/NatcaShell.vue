@@ -108,8 +108,8 @@ const rail = useNavRail({
 const railDrawerSections = computed(() => railMode.value ? navAreasToSections(props.navAreas!) : [])
 
 // Sidebar (docked or drawer) exists when the app gave sections, or in rail
-// mode on a phone. On desktop in rail mode the hamburger goes away: Pin
-// replaces it.
+// mode on a phone. On desktop in rail mode the hamburger goes away: the
+// sidebar control at the bottom of the rail replaces it.
 const hasSidebar = computed(() => !railMode.value && !!props.sidebarSections && props.sidebarSections.length > 0)
 const hasDrawerNav = computed(() => hasSidebar.value || (railMode.value && isPhone.value))
 const hasAnyNav = computed(() => hasSidebar.value || railMode.value)
@@ -139,7 +139,8 @@ const shellClasses = computed(() => ({
   'natca-shell-no-sidebar': !hasAnyNav.value,
   'natca-shell-rail-mode': railMode.value && !isPhone.value,
   'natca-shell-rail-pinned': railMode.value && !isPhone.value && rail.pinned.value,
-  'natca-shell-rail-open': railMode.value && !isPhone.value && rail.open.value && !rail.pinned.value,
+  'natca-shell-rail-open': railMode.value && !isPhone.value && rail.open.value && rail.mode.value === 'hover',
+  'natca-shell-rail-collapsed': railMode.value && !isPhone.value && rail.mode.value === 'collapsed',
   'natca-shell-no-breadcrumb': !hasBreadcrumbs.value,
 }))
 
@@ -229,10 +230,10 @@ function handleShellClick(e: MouseEvent) {
           <NatcaNavRail
             :areas="navAreas!"
             :active-area-id="activeArea?.id"
-            :pinned="rail.pinned.value"
+            :mode="rail.mode.value"
             :open="rail.open.value"
             @update:open="(v: boolean) => (rail.open.value = v)"
-            @toggle-pin="rail.togglePinned()"
+            @update:mode="rail.setMode"
           />
           <NatcaNavPanel
             v-if="showPanel"

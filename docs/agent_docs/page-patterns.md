@@ -103,8 +103,10 @@ What the shell draws:
 | | Width | When |
 |---|---|---|
 | **Rail** (primary) — one button per area, icons only | 56px of layout | always |
-| Rail expanded — labels + a page count for multi-page areas | 232px **overlay**, nothing reflows | hover or keyboard focus, closes on leave / Escape / picking an area |
-| Rail **pinned** — the Pin at the bottom | 232px of layout | user choice, persisted in `localStorage` (`natca-rail-pinned:<appId>`) |
+| Rail expanded — labels + a page count for multi-page areas | 232px **overlay**, nothing reflows | *Expand on hover* mode: hover or keyboard focus, closes on leave / Escape / picking an area |
+| Rail **Expanded** | 232px of layout | user choice from the **sidebar control** (below) |
+| Rail **Collapsed** | 56px, never widens; area names as hover titles | user choice from the sidebar control |
+| **Sidebar control** — icon button at the bottom of the rail | menu: *Expanded / Collapsed / Expand on hover* | the user's choice persists in `localStorage` (`natca-rail-pinned:<appId>`), as in Supabase's dashboard |
 | **Panel** (secondary) — the active area's pages | 240px (the old sidebar width) | only when the active area has **more than one** page |
 | Phone (≤768px) | drawer | areas flatten into the NAT-2882 drawer behind the hamburger |
 
@@ -135,21 +137,27 @@ Rules:
    the earlier page. The derived crumbs and the phone drawer follow the page
    `match` selected. Use it for genuine detail routes, not to merge two pages:
    if a page needs a `match` covering another page's `to`, the URLs are wrong.
-5. **The hamburger goes away on desktop** in rail mode; Pin replaces it. It
-   comes back on phones, where it opens the drawer.
-6. **Pin default is yours**, including by viewport: `:rail-pinned-default="w => w >= 1280"`
-   keeps a 1024px window at 56px + 240px (a pinned rail there leaves 552px of
-   content). A stored user choice always beats the default.
+5. **The hamburger goes away on desktop** in rail mode; the sidebar control
+   replaces it. It comes back on phones, where it opens the drawer.
+6. **The starting mode is yours**, including by viewport: `:rail-pinned-default="w => w >= 1280"`
+   starts Expanded on wide screens and Expand on hover below, keeping a 1024px
+   window at 56px + 240px (an expanded rail there leaves 552px of content).
+   Collapsed is only ever the user's choice. A stored choice always beats the
+   default.
+6a. **The control's copy is fixed** (0.4.0-beta.41): *Sidebar control*,
+   *Expanded*, *Collapsed*, *Expand on hover*. No "pin", "pinned open" or other
+   mechanism words; see platform `ui-and-copy-donts.md` rule 1.
 7. Tokens only. The rail and panel use the sidebar's tokens (`--color-shell-sidebar`,
    `--overlay-hover`, `rgba(var(--natca-red-rgb), .15)`, `--shadow-lg`); do not
    restyle them from the app.
 
 Accessibility the shell provides: rail items are `<button aria-label>` with
-`aria-current="true"` on the active area; focus expands the rail; the Pin has
-`aria-pressed`; the panel is `<nav aria-label="<Area> pages">` with
+`aria-current="true"` on the active area; focus expands the rail in Expand on hover mode; the sidebar control is a
+`<button aria-label="Sidebar control">` opening a `role="menu"` of
+`menuitemradio` items with `aria-checked`; the panel is `<nav aria-label="<Area> pages">` with
 `aria-current="page"` on the active link; `prefers-reduced-motion` drops the
 transitions. Playground: `/rail/review-queue` (multi-page), `/rail/employer-data`
-(single-page), `/rail/employer-data/members/42/finances` (selected via `match`), `?pin=1|0` to force the pin state.
+(single-page), `/rail/employer-data/members/42/finances` (selected via `match`), `?pin=expanded|collapsed|hover` (or `1|0`) to force the mode.
 
 ### Section title styling
 
