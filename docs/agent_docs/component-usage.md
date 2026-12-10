@@ -86,8 +86,8 @@ const navRoot: NatcaBreadcrumb[] = [{ label: 'Home', to: '/' }, { label: 'Admin'
 |---|---|---|---|
 | `navAreas` | `NatcaNavArea[]` | — | Turns rail mode on. Takes precedence over `sidebarSections` (dev warning if both are set). |
 | `navRoot` | `NatcaBreadcrumb[]` | `[]` | Crumbs before the derived *Area / Page*. Area is dropped for a one-page area. |
-| `railPinnedDefault` | `boolean \| (viewportWidth) => boolean` | `false` | Used until the user clicks Pin; a function is re-evaluated on resize. |
-| `railStorageKey` | `string` | `natca-rail-pinned:<appId>` | localStorage key for the user's pin choice. |
+| `railPinnedDefault` | `boolean \| (viewportWidth) => boolean` | `false` | Starting mode until the user picks one from the sidebar control: `true` = Expanded, `false` = Expand on hover. A function is re-evaluated on resize. |
+| `railStorageKey` | `string` | `natca-rail-pinned:<appId>` | localStorage key for the user's sidebar-control choice. |
 
 `NatcaNavArea { id, label, icon (required, MDI), pages: NatcaNavPage[], separatorBefore? }`,
 `NatcaNavPage { id, label, icon?, to (required), match?, badge? }`.
@@ -106,8 +106,10 @@ elsewhere still wins). Path strings only; a trailing `/` selects only routes
 beneath it. `NatcaNavItem` accepts the same field, so `sidebarSections` apps and
 the rail's phone drawer honour it too.
 
-Behaviour: 56px icon rail; hover/focus expands it to 232px **over** the page;
-Pin makes the 232px layout and persists; picking an area routes to its first
+Behaviour: 56px icon rail with a **sidebar control** at the bottom (0.4.0-beta.41,
+the Supabase pattern) offering *Expanded* (232px of layout), *Collapsed* (56px,
+never widens) and *Expand on hover* (hover/focus widens it to 232px **over**
+the page); the choice persists, and values stored by beta.39/40 still read; picking an area routes to its first
 page and closes an unpinned rail; the panel appears only for multi-page areas;
 on phones (≤768px) the areas flatten into the drawer behind the hamburger.
 Helpers `findActiveNavPage(areas, path)`, `navAreaBreadcrumbs(areas, path, root)`,

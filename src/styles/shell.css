@@ -318,8 +318,18 @@
 .natca-shell-rail-count { font-size: 10.5px; font-weight: 600; color: var(--color-text-faint); opacity: 0; transition: opacity 150ms; }
 .natca-shell-rail--expanded .natca-shell-rail-label, .natca-shell-rail--expanded .natca-shell-rail-count { opacity: 1; }
 .natca-shell-rail-foot { border-top: 1px solid var(--color-border-light); padding: 8px 0; display: flex; flex-direction: column; }
-.natca-shell-rail-pin--on { color: var(--color-text-primary); }
-.natca-shell-rail-pin--on .natca-shell-nav-icon { color: var(--natca-red); opacity: 1; }
+.natca-shell-rail-control { width: 32px; height: 32px; margin: 0 12px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: var(--color-text-muted); cursor: pointer; transition: background 150ms, color 150ms; }
+.natca-shell-rail-control:hover, .natca-shell-rail-control[aria-expanded="true"] { background: var(--overlay-hover); color: var(--color-text-hover); }
+.natca-shell-rail-control:focus-visible { outline: 2px solid var(--natca-sky); outline-offset: -2px; }
+/* Sidebar control menu (teleported by VMenu). */
+.natca-shell-rail-menu { min-width: 184px; background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: 8px; box-shadow: var(--shadow-lg); padding: 4px; display: flex; flex-direction: column; }
+.natca-shell-rail-menu-title { padding: 6px 8px 4px; font-size: 11.5px; color: var(--color-text-muted); }
+.natca-shell-rail-menu-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--color-text-body); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.natca-shell-rail-menu-item:hover { background: var(--overlay-hover); color: var(--color-text-hover); }
+.natca-shell-rail-menu-item:focus-visible { outline: 2px solid var(--natca-sky); outline-offset: -2px; }
+.natca-shell-rail-menu-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.natca-shell-rail-menu-item[aria-checked="true"] { color: var(--color-text-primary); }
+.natca-shell-rail-menu-item[aria-checked="true"] .natca-shell-rail-menu-dot { background: currentColor; }
 /* Secondary panel: only mounted for an area with more than one page. */
 .natca-shell-panel { width: 240px; flex-shrink: 0; background: var(--color-shell-sidebar); border-right: 1px solid var(--color-border-light); display: flex; flex-direction: column; min-height: 0; }
 .natca-shell-panel-head { padding: 16px 16px 8px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }

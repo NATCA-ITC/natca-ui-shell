@@ -77,6 +77,14 @@ export interface NatcaNavPage {
 }
 
 /**
+ * How the navigation rail behaves, chosen by the user from the sidebar control
+ * at the bottom of the rail (0.4.0-beta.41): `expanded` keeps labels shown as
+ * 232px of layout, `collapsed` stays 56px icons, `hover` widens over the page
+ * on hover or focus.
+ */
+export type NatcaRailMode = 'expanded' | 'collapsed' | 'hover'
+
+/**
  * One area in the navigation rail (NAT-2895 / mn R455). An area with ONE page
  * is a direct link and shows no secondary panel; an area with two or more
  * pages opens the 240px panel listing them. Which areas exist and what they
@@ -176,14 +184,15 @@ export interface NatcaShellProps {
    */
   navRoot?: NatcaBreadcrumb[]
   /**
-   * Rail mode only. Whether the rail starts pinned when the user has not yet
-   * chosen (nothing in localStorage). A function receives the viewport width,
-   * so an app can pin by default on wide screens and not on narrow ones:
-   * `w => w >= 1280`. Default `false`.
+   * Rail mode only. The starting mode before the user has picked one from the
+   * sidebar control: `true` = Expanded, `false` = Expand on hover. A function
+   * receives the viewport width, so an app can start expanded on wide screens
+   * only: `w => w >= 1280`. Default `false`. (Collapsed is only ever the
+   * user's choice.)
    */
   railPinnedDefault?: boolean | ((viewportWidth: number) => boolean)
   /**
-   * Rail mode only. localStorage key for the user's pin choice. Defaults to
+   * Rail mode only. localStorage key for the user's sidebar-control choice. Defaults to
    * `natca-rail-pinned:<appId>` so two apps on one origin do not share it.
    */
   railStorageKey?: string
