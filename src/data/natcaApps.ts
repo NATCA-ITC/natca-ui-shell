@@ -17,9 +17,10 @@ import type { NatcaApp } from '../types'
  * on their next ui-shell bump.
  */
 export const natcaApps: NatcaApp[] = [
-  { id: 'mn',   name: 'MyNATCA', icon: 'mdi-account-group',   url: 'https://my.natca.org',   description: 'Member Portal' },
-  { id: 'bid',  name: 'BID',     icon: 'mdi-swap-horizontal', url: 'https://bid.natca.org',  description: 'Facility Bids' },
-  { id: 'pay',  name: 'Pay',     icon: 'mdi-currency-usd',    url: 'https://pay.natca.org',  description: 'Pay Calculator' },
-  { id: 'gats', name: 'GATS',    icon: 'mdi-gavel',           url: 'https://gats.natca.org', description: 'LR Tracker' },
-  { id: 'dms',  name: 'DMS',     icon: 'mdi-file-document',   url: 'https://dms.natca.org',  description: 'Document Manager', hidden: true },
+  { id: 'mn',    name: 'MyNATCA', icon: 'mdi-account-group',   url: 'https://my.natca.org',    description: 'Member Portal' },
+  { id: 'email', name: 'Email',   icon: 'mdi-email',           url: 'https://email.natca.org', description: 'NATCA Email' },
+  { id: 'bid',   name: 'BID',     icon: 'mdi-swap-horizontal', url: 'https://bid.natca.org',   description: 'Facility Bids' },
+  { id: 'pay',   name: 'Pay',     icon: 'mdi-currency-usd',    url: 'https://pay.natca.org',   description: 'Pay Calculator' },
+  { id: 'gats',  name: 'GATS',    icon: 'mdi-gavel',           url: 'https://gats.natca.org',  description: 'LR Tracker' },
+  { id: 'dms',   name: 'DMS',     icon: 'mdi-file-document',   url: 'https://dms.natca.org',   description: 'Document Manager', hidden: true },
 ]
