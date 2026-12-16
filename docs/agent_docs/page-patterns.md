@@ -456,6 +456,9 @@ solid red in dark**, white text.
 />
 ```
 
+The row wraps when it runs out of width, and pills grow to 36px at the
+phone breakpoint. Don't wrap it in a horizontal scroller.
+
 ### When to use
 
 - **Pills** — binary or 3-5 way toggle. Quick filter, time range, view
@@ -508,6 +511,8 @@ whatever sits beside it.
   <template #panel-subscribers>…</template>
 </NatcaTabbedCard>
 ```
+
+When the tabs don't fit, the strip draws prev/next arrows, on phones too.
 
 Which of the three tab components:
 

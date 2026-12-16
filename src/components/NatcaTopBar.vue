@@ -35,6 +35,11 @@ defineSlots<{
   'toolbar-actions'?: () => any
 }>()
 
+// MN2-1181: an app that passes an empty (or all-hidden) list has nothing to
+// switch to, so the chip would be a dead control. No `apps` at all keeps it,
+// for consumers of NatcaTopBar that render their own switcher.
+const showAppChip = computed(() => !props.apps || props.apps.some((app) => !app.hidden))
+
 const emit = defineEmits<{
   'profile-action': [action: string]
   'theme-change': [preference: string]
@@ -104,6 +109,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside, true
 
     <!-- App switcher chip -->
     <button
+      v-if="showAppChip"
       class="natca-shell-app-chip"
       @click="toggleAppSwitcher"
       type="button"
