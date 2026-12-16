@@ -12,17 +12,22 @@ for (const width of [390, 768, 1440]) {
   test.describe(`@ ${width}px`, () => {
     test.use({ viewport: { width, height: 800 } })
 
-    test('empty tabs and apps leave no band and no chip', async ({ page }) => {
+    test('empty tabs and apps leave no band, and a plain app name', async ({ page }) => {
       await page.goto(`${BASE}/minimal?notabs=1&noapps=1`)
       await page.waitForSelector('.natca-shell')
       await expect(page.locator('.natca-shell-tabs')).toBeHidden()
       await expect(page.locator('.natca-shell-app-chip')).toHaveCount(0)
+      const label = page.locator('.natca-shell-app-label')
+      await expect(label).toHaveText('PayChecker')
+      await expect(label).toBeVisible()
+      expect(await label.evaluate((el) => [el.tagName, el.getAttribute('role'), el.getAttribute('tabindex')])).toEqual(['SPAN', null, null])
     })
 
     test('a shell with tabs and apps keeps both', async ({ page }) => {
       await page.goto(`${BASE}/minimal`)
       await expect(page.locator('.natca-shell-tabs')).toBeVisible()
       await expect(page.locator('.natca-shell-app-chip')).toBeVisible()
+      await expect(page.locator('.natca-shell-app-label')).toHaveCount(0)
     })
 
     test('every pill is inside its row', async ({ page }) => {

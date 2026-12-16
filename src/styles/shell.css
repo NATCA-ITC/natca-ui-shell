@@ -50,6 +50,8 @@
    arithmetic at all: the chip only truncates when the logo + chip + the
    shell's own controls genuinely do not fit (a long app name at 320px). */
 .natca-shell-chip-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* MN2-1181: the app name when there is nothing to switch to. The chip's type and place, none of its chrome. */
+.natca-shell-app-label { display: inline-flex; margin-left: 14px; font-family: var(--font-display); font-size: 12px; font-weight: 700; color: #FFFFFF; white-space: nowrap; min-width: 0; flex-shrink: 1; }
 .natca-shell-app-chip .natca-shell-chip-caret { flex-shrink: 0; }
 .natca-shell-app-chip:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.2); }
 .natca-shell-app-chip .natca-shell-chip-grid { opacity: 0.5; flex-shrink: 0; }

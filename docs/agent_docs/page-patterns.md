@@ -528,6 +528,11 @@ decisions and this component owns them.
 
 ## 7b. Page footer + shell chrome teleports
 
+### Stripped shells
+
+`tabs=[]` draws no tab band. `apps=[]` draws the app name as a plain label
+beside the logo, with no switcher chip. Don't hide either in app CSS.
+
 ### Footer — use the shell, never a wrapper
 
 ```vue
