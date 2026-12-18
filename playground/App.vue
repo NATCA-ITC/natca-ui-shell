@@ -111,15 +111,17 @@ const mode = computed<ShellMode>(() => {
   return 'admin'
 })
 
-// NAT-2895 / mn R455: the rail's pin default is app config. ?pin=1 / ?pin=0
-// stores that choice (as if the user had clicked Pin) so a deep link shows a
-// known state; otherwise, with no stored choice, pinned on wide screens and
-// unpinned under 1280px (mn's 1024 concern).
+// NAT-2895 / mn R455: the rail's starting mode is app config. ?pin=1 / ?pin=0
+// (or ?pin=expanded|collapsed|hover) stores that choice as if the user had
+// picked it from the sidebar control, so a deep link shows a known state;
+// otherwise, with no stored choice, expanded on wide screens and expand-on-
+// hover under 1280px (mn's 1024 concern).
 const railPinnedDefault = computed(() => {
   const q = route.query.pin
-  if (q === '1' || q === '0') {
-    localStorage.setItem('natca-rail-pinned:mn', q)
-    return q === '1'
+  const mode = q === '1' ? 'expanded' : q === '0' ? 'hover' : q
+  if (mode === 'expanded' || mode === 'collapsed' || mode === 'hover') {
+    localStorage.setItem('natca-rail-pinned:mn', mode)
+    return mode === 'expanded'
   }
   return (w: number) => w >= 1280
 })

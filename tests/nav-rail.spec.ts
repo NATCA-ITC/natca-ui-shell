@@ -6,9 +6,11 @@
  *     multi-page area; content starts at 296px;
  *   - hover and keyboard focus widen the rail to 232px as an OVERLAY: the slot
  *     stays 56px and the content's left edge does not move; a shadow is drawn;
- *   - Pin makes the 232px layout (content at 472px), persists in localStorage
- *     across a reload, and exposes aria-pressed;
- *   - picking an area routes to its first page and closes an unpinned rail;
+ *   - the sidebar control (bottom of the rail) offers Expanded / Collapsed /
+ *     Expand on hover as menuitemradio: Expanded is 232px of layout (content
+ *     at 472px), Collapsed never widens, the choice persists across a reload,
+ *     and a beta.39/40 stored '1' still reads as Expanded;
+ *   - picking an area routes to its first page and closes a hover-expanded rail;
  *   - a single-page area shows no panel and drops its Area crumb;
  *   - an explicit `breadcrumbs` prop beats the derived trail;
  *   - the viewport-function pin default is unpinned at 1024 and pinned at 1440;
@@ -68,7 +70,7 @@ test.describe('rail mode', () => {
     expect(await page.locator('.natca-shell-rail-list .natca-shell-rail-item').evaluateAll((els) => els.every((e) => e.tagName === 'BUTTON' && !!e.getAttribute('aria-label')))).toBe(true)
     await expect(page.locator('nav.natca-shell-panel')).toHaveAttribute('aria-label', 'Employer Data pages')
     await expect(page.locator('.natca-shell-panel a[aria-current="page"]')).toHaveText(/Review Queue/)
-    await expect(page.locator('.natca-shell-rail-pin')).toHaveAttribute('aria-pressed', 'false')
+    await expect(page.locator('.natca-shell-rail-control')).toHaveAttribute('aria-label', 'Sidebar control')
     expect(await page.locator('.natca-shell-rail-sep').count()).toBe(1)
     // collapsed: labels invisible
     expect(await page.locator('.natca-shell-rail-label').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('0')
@@ -98,22 +100,58 @@ test.describe('rail mode', () => {
     expect(await width(page, '.natca-shell-rail')).toBe(56)
   })
 
-  test('pin takes layout, persists, and the pin button reports state', async ({ page }) => {
+  test('sidebar control: three modes, choice persists, legacy value still read', async ({ page }) => {
+    const choose = async (label: string) => {
+      await page.click('.natca-shell-rail-control')
+      await page.locator('.natca-shell-rail-menu [role="menuitemradio"]', { hasText: new RegExp(`^\\s*${label}\\s*$`) }).click()
+      await page.mouse.move(900, 500)
+      await page.waitForTimeout(400)
+    }
     await open(page, '/rail/review-queue?pin=0')
-    await page.click('.natca-shell-rail-pin')
-    await page.waitForTimeout(350)
+    await page.click('.natca-shell-rail-control')
+    const menu = page.locator('.natca-shell-rail-menu')
+    await expect(menu).toBeVisible()
+    await expect(menu.locator('.natca-shell-rail-menu-title')).toHaveText('Sidebar control')
+    expect((await menu.locator('[role="menuitemradio"]').allTextContents()).map((t) => t.trim())).toEqual(['Expanded', 'Collapsed', 'Expand on hover'])
+    await expect(menu.locator('[aria-checked="true"]')).toHaveText(/Expand on hover/)
+    await page.keyboard.press('Escape')
+
+    // Expanded: 232px of layout, persisted, survives a reload
+    await choose('Expanded')
     expect(await width(page, '.natca-shell-rail-slot')).toBe(232)
     expect(await left(page, '.natca-shell-content')).toBe(472)
-    await expect(page.locator('.natca-shell-rail-pin')).toHaveAttribute('aria-pressed', 'true')
-    expect(await page.evaluate(() => localStorage.getItem('natca-rail-pinned:mn'))).toBe('1')
+    expect(await page.evaluate(() => localStorage.getItem('natca-rail-pinned:mn'))).toBe('expanded')
     await page.goto(`${BASE}/rail/review-queue`, { waitUntil: 'domcontentloaded' })
     await page.waitForSelector('.natca-shell-rail')
     await page.waitForTimeout(400)
     expect(await width(page, '.natca-shell-rail-slot')).toBe(232)
-    // unpin
-    await page.click('.natca-shell-rail-pin')
+
+    // Collapsed: 56px, and hover does NOT widen it; labels stay as hover titles
+    await choose('Collapsed')
+    expect(await width(page, '.natca-shell-rail-slot')).toBe(56)
+    await page.hover('.natca-shell-rail-item[aria-label="Organization"]')
     await page.waitForTimeout(350)
-    expect(await page.evaluate(() => localStorage.getItem('natca-rail-pinned:mn'))).toBe('0')
+    expect(await width(page, '.natca-shell-rail')).toBe(56)
+    await expect(page.locator('.natca-shell-rail-item[aria-label="Organization"]')).toHaveAttribute('title', 'Organization')
+    await page.focus('.natca-shell-rail-item[aria-label="Organization"]')
+    await page.waitForTimeout(350)
+    expect(await width(page, '.natca-shell-rail')).toBe(56)
+    expect(await page.evaluate(() => localStorage.getItem('natca-rail-pinned:mn'))).toBe('collapsed')
+
+    // Expand on hover: widens over the page, content does not move
+    await choose('Expand on hover')
+    await page.hover('.natca-shell-rail')
+    await page.waitForTimeout(350)
+    expect(await width(page, '.natca-shell-rail')).toBe(232)
+    expect(await left(page, '.natca-shell-content')).toBe(296)
+    expect(await page.evaluate(() => localStorage.getItem('natca-rail-pinned:mn'))).toBe('hover')
+
+    // A value stored by beta.39/40 still reads
+    await page.evaluate(() => localStorage.setItem('natca-rail-pinned:mn', '1'))
+    await page.goto(`${BASE}/rail/review-queue`, { waitUntil: 'domcontentloaded' })
+    await page.waitForSelector('.natca-shell-rail')
+    await page.waitForTimeout(400)
+    expect(await width(page, '.natca-shell-rail-slot')).toBe(232)
   })
 
   test('picking an area routes to its first page and closes an unpinned rail; single-page area has no panel', async ({ page }) => {
@@ -208,9 +246,12 @@ test.describe('rail mode', () => {
         await page.waitForTimeout(350)
         await shot('hovered')
         await page.mouse.move(900, 500)
-        await page.click('.natca-shell-rail-pin')
-        await page.waitForTimeout(350)
+        await open(page, '/rail/review-queue?pin=expanded', { theme, width: w, height: 720 })
         await shot('pinned-panel')
+        await page.click('.natca-shell-rail-control')
+        await page.waitForTimeout(300)
+        await shot('sidebar-control-menu')
+        await page.keyboard.press('Escape')
         await open(page, '/rail/employer-data?pin=0', { theme, width: w, height: 720 })
         await shot('single-page-no-panel')
       }
