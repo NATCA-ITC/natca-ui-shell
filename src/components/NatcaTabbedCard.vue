@@ -88,6 +88,7 @@ const resolvedMinHeight = computed(() =>
       <VTabs
         v-model="activeTab"
         :grow="grow"
+        show-arrows
         density="compact"
         :height="40"
         color="primary"
@@ -225,6 +226,15 @@ const resolvedMinHeight = computed(() =>
 
 .natca-tabbed-card__tabs :deep(.v-tab--selected:hover) {
   background: var(--color-bg-surface);
+}
+
+/* MN2-1187: `show-arrows` draws these whenever the strip overflows, phones
+   included, so off-screen tabs are never mistaken for absent ones. */
+.natca-tabbed-card__tabs :deep(.v-slide-group__prev),
+.natca-tabbed-card__tabs :deep(.v-slide-group__next) {
+  flex: 0 0 32px;
+  min-width: 32px;
+  color: var(--color-text-muted);
 }
 
 .natca-tabbed-card__tabs :deep(.v-slide-group__content) {

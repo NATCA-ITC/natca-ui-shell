@@ -456,6 +456,9 @@ solid red in dark**, white text.
 />
 ```
 
+The row wraps when it runs out of width, and pills grow to 36px at the
+phone breakpoint. Don't wrap it in a horizontal scroller.
+
 ### When to use
 
 - **Pills** — binary or 3-5 way toggle. Quick filter, time range, view
@@ -509,6 +512,8 @@ whatever sits beside it.
 </NatcaTabbedCard>
 ```
 
+When the tabs don't fit, the strip draws prev/next arrows, on phones too.
+
 Which of the three tab components:
 
 | Component | Where it lives |
@@ -522,6 +527,11 @@ background or a `min-height` for a tab window in app CSS — those are design
 decisions and this component owns them.
 
 ## 7b. Page footer + shell chrome teleports
+
+### Stripped shells
+
+`tabs=[]` draws no tab band. `apps=[]` draws the app name as a plain label
+beside the logo, with no switcher chip. Don't hide either in app CSS.
 
 ### Footer — use the shell, never a wrapper
 

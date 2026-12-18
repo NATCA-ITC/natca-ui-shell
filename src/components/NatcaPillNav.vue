@@ -54,10 +54,16 @@ function select(value: string | number) {
 <style scoped>
 .natca-pills {
   display: inline-flex;
+  /* MN2-1187: wrap rather than overflow, so no item is ever off-screen. */
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
   gap: 2px;
   background: var(--overlay-hover);
   border: 1px solid var(--overlay-border);
-  border-radius: var(--radius-full);
+  /* Half of the tallest single row: a full pill shape on one row, rounded
+     corners once it wraps. */
+  border-radius: 22px;
   padding: 3px;
 }
 
@@ -75,6 +81,14 @@ function select(value: string | number) {
   border: none;
   font-family: var(--font-body);
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* The shell's phone breakpoint: a taller tap target. */
+@media (max-width: 768px) {
+  .natca-pill {
+    min-height: 36px;
+  }
 }
 
 .natca-pill:hover {

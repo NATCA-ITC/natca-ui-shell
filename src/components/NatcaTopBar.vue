@@ -35,6 +35,12 @@ defineSlots<{
   'toolbar-actions'?: () => any
 }>()
 
+// MN2-1181: an app that passes an empty (or all-hidden) list has nothing to
+// switch to, so the chip would be a dead control: show the name as plain
+// text. No `apps` at all keeps the chip, for consumers of NatcaTopBar that
+// render their own switcher.
+const showAppChip = computed(() => !props.apps || props.apps.some((app) => !app.hidden))
+
 const emit = defineEmits<{
   'profile-action': [action: string]
   'theme-change': [preference: string]
@@ -104,6 +110,7 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside, true
 
     <!-- App switcher chip -->
     <button
+      v-if="showAppChip"
       class="natca-shell-app-chip"
       @click="toggleAppSwitcher"
       type="button"
@@ -123,6 +130,9 @@ onUnmounted(() => document.removeEventListener('click', handleClickOutside, true
       <span class="natca-shell-chip-label">{{ appName }}</span>
       <span class="natca-shell-chip-caret">&#9662;</span>
     </button>
+    <span v-else class="natca-shell-app-label">
+      <span class="natca-shell-chip-label">{{ appName }}</span>
+    </span>
 
     <!-- Right section. NAT-1986: three regions on a grid (see shell.css) —
          shell lead controls, the app's slot, shell trail controls. Only the
