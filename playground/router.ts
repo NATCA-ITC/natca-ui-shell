@@ -8,6 +8,7 @@ import BlocksPage from './pages/BlocksPage.vue'
 import AuthLandingPage from './pages/AuthLandingPage.vue'
 import AuthLandingStackedPage from './pages/AuthLandingStackedPage.vue'
 import PageGutterPage from './pages/PageGutterPage.vue'
+import PhoneOverflowPage from './pages/PhoneOverflowPage.vue'
 import { railRoutes } from './railAreas'
 
 export const router = createRouter({
@@ -29,6 +30,8 @@ export const router = createRouter({
       component: AuthLandingStackedPage,
       meta: { title: 'Auth Landing (stacked)', standalone: true },
     },
+
+    { path: '/admin/phone-overflow', component: PhoneOverflowPage, meta: { title: 'Phone overflow' } },
 
     // ── Hub Admin (Variant 1: sidebar + breadcrumbs) ──
     {

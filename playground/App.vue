@@ -187,6 +187,10 @@ const badgeContent = computed(() => {
   return Number.isFinite(n) && n > 99 ? '99+' : String(raw || '1')
 })
 
+// MN2-1181: ?notabs=1 and ?noapps=1 give the stripped, member-only shell.
+const isNoTabs = computed(() => route.query.notabs !== undefined)
+const isNoApps = computed(() => route.query.noapps !== undefined)
+
 // Standalone routes (e.g. the pre-login NatcaAuthLayout) render full-page, no shell.
 const isStandalone = computed(() => route.meta.standalone === true)
 
@@ -219,7 +223,7 @@ const breadcrumbs = computed<NatcaBreadcrumb[] | undefined>(() => {
     v-else
     :app-id="shellConfig.appId"
     :app-name="shellConfig.appName"
-    :tabs="shellConfig.tabs"
+    :tabs="isNoTabs ? [] : shellConfig.tabs"
     :authenticated="!isGuest"
     :user="isGuest ? undefined : user"
     :facility="facility"
@@ -228,7 +232,7 @@ const breadcrumbs = computed<NatcaBreadcrumb[] | undefined>(() => {
     :nav-root="shellConfig.navRoot"
     :rail-pinned-default="railPinnedDefault"
     :breadcrumbs="breadcrumbs"
-    :apps="apps"
+    :apps="isNoApps ? [] : apps"
     :profile-menu-items="shellConfig.profileMenuItems"
     :show-search="!isLean"
     :show-notifications="!isLean"

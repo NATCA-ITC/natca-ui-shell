@@ -323,7 +323,9 @@ watch(() => route.path, () => {
 </script>
 
 <template>
-  <nav ref="containerRef" class="natca-shell-tabs">
+  <!-- MN2-1181: no tabs, no band. v-show, not v-if, so the overflow observer
+       is already attached when an app's tabs arrive after mount. -->
+  <nav v-show="tabs.length > 0" ref="containerRef" class="natca-shell-tabs">
     <!-- Visible tabs -->
     <template v-for="tab in visibleTabs" :key="tab.id">
       <!-- Switcher tab (renders as button + dropdown) -->
