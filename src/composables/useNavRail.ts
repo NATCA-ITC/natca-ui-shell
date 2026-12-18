@@ -4,7 +4,7 @@ import type { NatcaRailMode } from '../types'
 const MODES: readonly NatcaRailMode[] = ['expanded', 'collapsed', 'hover']
 
 /**
- * Navigation-rail state (NAT-2895 / mn R455; sidebar control in 0.4.0-beta.41).
+ * Navigation-rail state (NAT-2895 / mn R455; sidebar control in 0.4.0-beta.42).
  *
  * `mode` — the user's choice from the rail's sidebar control, persisted in
  * localStorage under `storageKey`:

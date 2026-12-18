@@ -144,7 +144,7 @@ Rules:
    window at 56px + 240px (an expanded rail there leaves 552px of content).
    Collapsed is only ever the user's choice. A stored choice always beats the
    default.
-6a. **The control's copy is fixed** (0.4.0-beta.41): *Sidebar control*,
+6a. **The control's copy is fixed** (0.4.0-beta.42): *Sidebar control*,
    *Expanded*, *Collapsed*, *Expand on hover*. No "pin", "pinned open" or other
    mechanism words; see platform `ui-and-copy-donts.md` rule 1.
 7. Tokens only. The rail and panel use the sidebar's tokens (`--color-shell-sidebar`,

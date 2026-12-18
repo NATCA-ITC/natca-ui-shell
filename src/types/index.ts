@@ -78,7 +78,7 @@ export interface NatcaNavPage {
 
 /**
  * How the navigation rail behaves, chosen by the user from the sidebar control
- * at the bottom of the rail (0.4.0-beta.41): `expanded` keeps labels shown as
+ * at the bottom of the rail (0.4.0-beta.42): `expanded` keeps labels shown as
  * 232px of layout, `collapsed` stays 56px icons, `hover` widens over the page
  * on hover or focus.
  */

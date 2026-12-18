@@ -4,7 +4,7 @@
  * (0.4.0-beta.39, NAT-2895 / mn R455). Rendered by NatcaShell; apps pass
  * `navAreas` to the shell rather than mounting this directly.
  *
- * 56px of layout, icons only. The sidebar control at the bottom (0.4.0-beta.41)
+ * 56px of layout, icons only. The sidebar control at the bottom (0.4.0-beta.42)
  * picks one of three modes, the way Supabase's dashboard does:
  *   Expanded        232px of layout, labels shown
  *   Collapsed       56px icons, never widens

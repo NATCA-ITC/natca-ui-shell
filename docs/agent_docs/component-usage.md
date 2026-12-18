@@ -106,7 +106,7 @@ elsewhere still wins). Path strings only; a trailing `/` selects only routes
 beneath it. `NatcaNavItem` accepts the same field, so `sidebarSections` apps and
 the rail's phone drawer honour it too.
 
-Behaviour: 56px icon rail with a **sidebar control** at the bottom (0.4.0-beta.41,
+Behaviour: 56px icon rail with a **sidebar control** at the bottom (0.4.0-beta.42,
 the Supabase pattern) offering *Expanded* (232px of layout), *Collapsed* (56px,
 never widens) and *Expand on hover* (hover/focus widens it to 232px **over**
 the page); the choice persists, and values stored by beta.39/40 still read; picking an area routes to its first
